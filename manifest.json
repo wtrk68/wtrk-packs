@@ -2,7 +2,7 @@
   "packs": [
     {
       "name": "mokisos",
-      "version": "20261216121350",
+      "version": "20261216122541",
       "path": "packs/mokisos",
       "center": [
         34.2072,
@@ -13,6 +13,8 @@
       "candidates": 9,
       "files": [
         "SKOR.png",
+        "YAPI_OLASILIGI.png",
+        "CIPLAK_OLASILIGI.png",
         "LRM_25M.png",
         "LRM_60M.png",
         "HILLSHADE_MULTI.png",

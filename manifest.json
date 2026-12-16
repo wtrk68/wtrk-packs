@@ -25,6 +25,22 @@
         "candidates.geojson",
         "meta.json"
       ]
+    },
+    {
+      "name": "mokisos_plan",
+      "version": "20261216160900",
+      "path": "packs/mokisos_plan",
+      "center": [
+        34.2067208439308,
+        38.18489632534869
+      ],
+      "width_m": 628,
+      "height_m": 648,
+      "candidates": 0,
+      "files": [
+        "KAZI_PLANI.png",
+        "meta.json"
+      ]
     }
   ]
 }

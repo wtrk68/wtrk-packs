@@ -1,0 +1,32 @@
+name: probe-point
+
+on:
+  workflow_dispatch:
+    inputs:
+      lon:
+        description: Boylam (orn 34.20703)
+        required: true
+      lat:
+        description: Enlem (orn 38.18641)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install earthengine-api
+      - name: Probe
+        env:
+          EE_KEY: ${{ secrets.EE_SERVICE_ACCOUNT_KEY }}
+          LON: ${{ inputs.lon }}
+          LAT: ${{ inputs.lat }}
+        run: python scripts/probe_point.py

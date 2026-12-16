@@ -1,3 +1,28 @@
 {
-  "packs": []
+  "packs": [
+    {
+      "name": "mokisos",
+      "version": "20261216113907",
+      "path": "packs/mokisos",
+      "center": [
+        34.2072,
+        38.1856
+      ],
+      "width_m": 1000.0,
+      "height_m": 1000.0,
+      "candidates": 12,
+      "files": [
+        "SKOR.png",
+        "LRM_25M.png",
+        "LRM_60M.png",
+        "HILLSHADE_MULTI.png",
+        "NDVI_SPR_MINUS_SUM.png",
+        "BSI_SPR_MINUS_SUM.png",
+        "NDVI_STD.png",
+        "S1_VV_STD.png",
+        "candidates.geojson",
+        "meta.json"
+      ]
+    }
+  ]
 }

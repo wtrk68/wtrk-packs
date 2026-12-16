@@ -12,8 +12,13 @@ import requests
 
 PROJECT = 'wtrksatellite'
 YEARS = [2021, 2022, 2023, 2024, 2025]
-DIM = 1600
+DIM = 1000
 DEM_ID = 'COPERNICUS/DEM/GLO30_2024_1'
+DW_ID = 'GOOGLE/DYNAMICWORLD/V1'
+WC_ID = 'ESA/WorldCover/v200'
+MINING_ID = 'projects/sat-io/open-datasets/global-mining/global_mining_polygons'
+BUILT_P = 0.5
+BARE_P = 0.6
 MIN_S1 = 12
 MIN_MONTH_IMAGES = 3
 PNG_MAGIC = b'\x89PNG\r\n\x1a\n'
@@ -139,6 +144,7 @@ dry_med = s_dry.median()
 ndvi_diff = ndvi_of(green_med).subtract(ndvi_of(dry_med)).rename('NDVI_MEVSIM_FARKI')
 bsi_diff = bsi_of(green_med).subtract(bsi_of(dry_med)).rename('BSI_MEVSIM_FARKI')
 ndvi_std = season(green_m + dry_m).map(ndvi_of).reduce(ee.Reducer.stdDev()).rename('NDVI_STD')
+ndvi_max = ee.Image.cat([ndvi_of(green_med), ndvi_of(dry_med)]).reduce(ee.Reducer.max()).rename('NDVI_MAX')
 
 s1 = (
     ee.ImageCollection('COPERNICUS/S1_GRD')
@@ -163,6 +169,19 @@ hill = (
     .mean()
     .rename('HILLSHADE_MULTI')
 )
+
+dw = (
+    ee.ImageCollection(DW_ID)
+    .filterBounds(aoi)
+    .filterDate(f'{YEARS[0]}-01-01', f'{YEARS[-1] + 1}-01-01')
+    .select(['built', 'bare'])
+    .median()
+)
+dw_built = dw.select('built').rename('YAPI_OLASILIGI')
+dw_bare = dw.select('bare').rename('CIPLAK_OLASILIGI')
+wc = ee.ImageCollection(WC_ID).first().select('Map')
+wc_built = wc.eq(50).rename('WC_BUILT')
+wc_bare = wc.eq(60).rename('WC_BARE')
 
 cands = [('NDVI_MEVSIM_FARKI', ndvi_diff), ('BSI_MEVSIM_FARKI', bsi_diff), ('NDVI_STD', ndvi_std)]
 if use_s1:
@@ -207,9 +226,12 @@ print('esik hazir', thr, flush=True)
 imgs = {
     'SKOR': score, 'LRM_25M': lrm25, 'LRM_60M': lrm60, 'HILLSHADE_MULTI': hill,
     'NDVI_MEVSIM_FARKI': ndvi_diff, 'BSI_MEVSIM_FARKI': bsi_diff, 'NDVI_STD': ndvi_std, 'S1_VV_STD': s1_std,
+    'YAPI_OLASILIGI': dw_built, 'CIPLAK_OLASILIGI': dw_bare,
 }
 LAYERS = [
     ('SKOR', 0, 3, ['000004', '3b0f70', '8c2981', 'de4968', 'fe9f6d', 'fcfdbf']),
+    ('YAPI_OLASILIGI', 0, 1, ['000000', '1565c0', '90caf9', 'ffffff']),
+    ('CIPLAK_OLASILIGI', 0, 1, ['000000', '6d4c41', 'ffcc80', 'ffffff']),
     ('LRM_25M', -3, 3, ['2166ac', 'f7f7f7', 'b2182b']),
     ('LRM_60M', -6, 6, ['2166ac', 'f7f7f7', 'b2182b']),
     ('HILLSHADE_MULTI', 0, 255, ['000000', 'ffffff']),
@@ -220,7 +242,7 @@ LAYERS = [
 if use_s1:
     LAYERS.append(('S1_VV_STD', 0, 3, ['000004', '8c2981', 'fcfdbf']))
 
-stack = ee.Image.cat([imgs[l[0]] for l in LAYERS]).float().clip(aoi)
+stack = ee.Image.cat([imgs[l[0]] for l in LAYERS] + [wc_built, wc_bare, ndvi_max]).float().clip(aoi)
 
 folder = f'projects/{PROJECT}/assets/wtrkpacks'
 try:
@@ -254,17 +276,53 @@ print('export tamam', int(time.time() - t0), 'sn', flush=True)
 
 asset_img = ee.Image(asset_id)
 sc = asset_img.select('SKOR')
-opened = sc.gte(thr).focalMin(1, 'square', 'pixels').focalMax(1, 'square', 'pixels').rename('m')
-vectors = opened.selfMask().addBands(sc).reduceToVectors(
-    geometry=aoi, scale=10, geometryType='polygon', eightConnected=True,
-    labelProperty='m', reducer=ee.Reducer.mean(), maxPixels=1e9, bestEffort=True,
+bl = asset_img.select('YAPI_OLASILIGI')
+br = asset_img.select('CIPLAK_OLASILIGI')
+wcb = asset_img.select('WC_BUILT')
+wcr = asset_img.select('WC_BARE')
+nmax = asset_img.select('NDVI_MAX')
+
+
+def clean(mask):
+    return mask.rename('m').focalMin(1, 'square', 'pixels').focalMax(1, 'square', 'pixels')
+
+
+def vec(mask, kind, min_area, limit, sort_key):
+    v = clean(mask).selfMask().addBands(sc).reduceToVectors(
+        geometry=aoi, scale=10, geometryType='polygon', eightConnected=True,
+        labelProperty='m', reducer=ee.Reducer.mean(), maxPixels=1e9, bestEffort=True,
+    )
+    v = v.map(lambda f: f.set({'area_m2': f.geometry().area(1), 'kind': kind}))
+    return v.filter(ee.Filter.gte('area_m2', min_area)).sort(sort_key, False).limit(limit)
+
+
+anomaly = vec(sc.gte(thr), 'anomali', 400, 300, 'mean')
+blue = vec(bl.gte(BUILT_P).Or(wcb.eq(1)), 'yapi', 200, 200, 'area_m2')
+orange = vec(
+    br.gte(BARE_P).And(wcr.eq(1)).And(nmax.lt(0.25)).And(sc.gte(thr)),
+    'maden_benzeri', 2000, 100, 'area_m2',
 )
-cand = (
-    vectors.map(lambda f: f.set({'area_m2': f.geometry().area(1), 'score': f.get('mean')}))
-    .filter(ee.Filter.gte('area_m2', 400))
-    .sort('score', False)
-    .limit(300)
-)
+
+red = None
+try:
+    mining_fc = ee.FeatureCollection(MINING_ID).filterBounds(aoi)
+    n_mine = mining_fc.size().getInfo()
+    print('bilinen maden poligonu', n_mine, flush=True)
+    if n_mine > 0:
+        def clip_mine(f):
+            g = f.geometry().intersection(aoi, 1)
+            return ee.Feature(g, {'kind': 'maden_bilinen', 'area_m2': g.area(1)})
+
+        red = mining_fc.map(clip_mine).filter(ee.Filter.gt('area_m2', 0)).limit(100)
+except Exception as e:
+    print('maden verisi okunamadi', type(e).__name__, flush=True)
+
+parts = [anomaly, blue, orange] + ([red] if red is not None else [])
+allv = parts[0]
+for p in parts[1:]:
+    allv = allv.merge(p)
+evid = asset_img.select(['SKOR', 'YAPI_OLASILIGI', 'CIPLAK_OLASILIGI', 'WC_BUILT', 'WC_BARE', 'NDVI_MAX', 'LRM_60M'])
+allv = evid.reduceRegions(collection=allv, reducer=ee.Reducer.mean(), scale=10)
 
 out_dir = os.path.join('packs', name)
 os.makedirs(out_dir, exist_ok=True)
@@ -299,18 +357,42 @@ with ThreadPoolExecutor(max_workers=2) as ex:
     for done in ex.map(fetch_layer, LAYERS):
         print('kaydedildi', done, flush=True)
 
-fc = cand.getInfo()
+fc = allv.getInfo()
+
+
+def rnd(v, n=2):
+    return None if v is None else round(float(v), n)
+
+
+order = {'anomali': 0, 'yapi': 1, 'maden_benzeri': 2, 'maden_bilinen': 3}
+raw = [f for f in fc.get('features', []) if f.get('geometry')]
+raw.sort(key=lambda f: order.get(f['properties'].get('kind'), 9))
 features = []
-for i, f in enumerate(fc.get('features', [])):
+counts = {}
+for f in raw:
     p = f.get('properties', {})
-    features.append({
-        'type': 'Feature',
-        'geometry': f['geometry'],
-        'properties': {'id': i + 1, 'score': p.get('score'), 'area_m2': p.get('area_m2')},
-    })
+    kind = p.get('kind', 'anomali')
+    counts[kind] = counts.get(kind, 0) + 1
+    props = {
+        'id': len(features) + 1,
+        'kind': kind,
+        'score': rnd(p.get('SKOR')),
+        'area_m2': rnd(p.get('area_m2'), 0),
+        'built_p': rnd(p.get('YAPI_OLASILIGI')),
+        'bare_p': rnd(p.get('CIPLAK_OLASILIGI')),
+        'wc_built': rnd(p.get('WC_BUILT')),
+        'wc_bare': rnd(p.get('WC_BARE')),
+        'ndvi_max': rnd(p.get('NDVI_MAX')),
+        'relief60': rnd(p.get('LRM_60M')),
+    }
+    if kind == 'yapi':
+        both = (props.get('built_p') or 0) >= 0.4 and (props.get('wc_built') or 0) >= 0.5
+        props['conf'] = 2 if both else 1
+    props = {k: v for k, v in props.items() if v is not None}
+    features.append({'type': 'Feature', 'geometry': f['geometry'], 'properties': props})
 with open(os.path.join(out_dir, 'candidates.geojson'), 'w', encoding='utf-8') as fh:
     json.dump({'type': 'FeatureCollection', 'features': features}, fh)
-print('aday sayisi', len(features), flush=True)
+print('adaylar', counts, flush=True)
 
 try:
     ee.data.deleteAsset(asset_id)
@@ -330,6 +412,7 @@ meta = {
     'threshold': thr,
     'dem': DEM_ID,
     's1_images': s1_n,
+    'counts': counts,
     'layers': [{'name': l[0], 'file': l[0] + '.png', 'quad': quad} for l in LAYERS],
 }
 with open(os.path.join(out_dir, 'meta.json'), 'w', encoding='utf-8') as fh:

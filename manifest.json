@@ -28,7 +28,7 @@
     },
     {
       "name": "mokisos_plan",
-      "version": "20261216160900",
+      "version": "20261216162300",
       "path": "packs/mokisos_plan",
       "center": [
         34.2067208439308,
@@ -36,9 +36,10 @@
       ],
       "width_m": 628,
       "height_m": 648,
-      "candidates": 0,
+      "candidates": 25,
       "files": [
         "KAZI_PLANI.png",
+        "yapilar.geojson",
         "meta.json"
       ]
     }

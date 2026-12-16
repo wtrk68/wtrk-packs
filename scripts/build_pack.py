@@ -44,6 +44,7 @@ minx, maxx = LON - d_lon, LON + d_lon
 miny, maxy = LAT - d_lat, LAT + d_lat
 aoi = ee.Geometry.Rectangle([minx, miny, maxx, maxy], None, False)
 zoom = 16 if max(W, H) <= 1500 else 14
+version = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
 
 
 def mask_s2(img):
@@ -133,9 +134,54 @@ thr_dict = score.reduceRegion(
 )
 thr = float(ee.Dictionary(thr_dict).values().get(0).getInfo())
 print("esik hazir", thr, flush=True)
-opened = score.gte(thr).focalMin(1, "square", "pixels").focalMax(1, "square", "pixels").rename("m")
 
-vectors = opened.selfMask().addBands(score).reduceToVectors(
+LAYERS = [
+    ("SKOR", 0, 3, ["000004", "3b0f70", "8c2981", "de4968", "fe9f6d", "fcfdbf"]),
+    ("LRM_25M", -3, 3, ["2166ac", "f7f7f7", "b2182b"]),
+    ("LRM_60M", -6, 6, ["2166ac", "f7f7f7", "b2182b"]),
+    ("HILLSHADE_MULTI", 0, 255, ["000000", "ffffff"]),
+    ("NDVI_SPR_MINUS_SUM", -0.4, 0.4, ["2166ac", "f7f7f7", "1b7837"]),
+    ("BSI_SPR_MINUS_SUM", -0.3, 0.3, ["2166ac", "f7f7f7", "b2182b"]),
+    ("NDVI_STD", 0, 0.25, ["000004", "8c2981", "fcfdbf"]),
+    ("S1_VV_STD", 0, 3, ["000004", "8c2981", "fcfdbf"]),
+]
+
+stack = ee.Image.cat([score, lrm25, lrm60, hill, ndvi_diff, bsi_diff, ndvi_std, s1_std]).float().clip(aoi)
+
+folder = f"projects/{PROJECT}/assets/wtrkpacks"
+try:
+    ee.data.createAsset({"type": "FOLDER"}, folder)
+except Exception:
+    pass
+asset_id = f"{folder}/{name}_{version}"
+
+task = ee.batch.Export.image.toAsset(
+    image=stack, description=f"pack_{name}", assetId=asset_id,
+    region=aoi, scale=10, crs="EPSG:4326", maxPixels=1e9,
+)
+task.start()
+print("export basladi", flush=True)
+t0 = time.time()
+last_print = 0
+while True:
+    st = task.status()
+    state = st.get("state")
+    if state == "COMPLETED":
+        break
+    if state in ("FAILED", "CANCELLED", "CANCEL_REQUESTED"):
+        sys.exit("Export basarisiz: " + str(state) + " " + str(st.get("error_message")))
+    if time.time() - t0 > 1500:
+        sys.exit("Export zaman asimi")
+    if time.time() - last_print > 60:
+        print("export durumu", state, int(time.time() - t0), "sn", flush=True)
+        last_print = time.time()
+    time.sleep(15)
+print("export tamam", int(time.time() - t0), "sn", flush=True)
+
+asset_img = ee.Image(asset_id)
+sc = asset_img.select("SKOR")
+opened = sc.gte(thr).focalMin(1, "square", "pixels").focalMax(1, "square", "pixels").rename("m")
+vectors = opened.selfMask().addBands(sc).reduceToVectors(
     geometry=aoi, scale=10, geometryType="polygon", eightConnected=True,
     labelProperty="m", reducer=ee.Reducer.mean(), maxPixels=1e9, bestEffort=True,
 )
@@ -146,43 +192,36 @@ cand = (
     .limit(300)
 )
 
-LAYERS = [
-    ("SKOR", score, 0, 3, ["000004", "3b0f70", "8c2981", "de4968", "fe9f6d", "fcfdbf"]),
-    ("LRM_25M", lrm25, -3, 3, ["2166ac", "f7f7f7", "b2182b"]),
-    ("LRM_60M", lrm60, -6, 6, ["2166ac", "f7f7f7", "b2182b"]),
-    ("HILLSHADE_MULTI", hill, 0, 255, ["000000", "ffffff"]),
-    ("NDVI_SPR_MINUS_SUM", ndvi_diff, -0.4, 0.4, ["2166ac", "f7f7f7", "1b7837"]),
-    ("BSI_SPR_MINUS_SUM", bsi_diff, -0.3, 0.3, ["2166ac", "f7f7f7", "b2182b"]),
-    ("NDVI_STD", ndvi_std, 0, 0.25, ["000004", "8c2981", "fcfdbf"]),
-    ("S1_VV_STD", s1_std, 0, 3, ["000004", "8c2981", "fcfdbf"]),
-]
-
 out_dir = os.path.join("packs", name)
 os.makedirs(out_dir, exist_ok=True)
 
 
 def fetch_layer(item):
-    lname, img, vmin, vmax, pal = item
-    vis = img.visualize(min=vmin, max=vmax, palette=pal)
-    last = None
-    for attempt in range(4):
+    lname, vmin, vmax, pal = item
+    vis = asset_img.select(lname).visualize(min=vmin, max=vmax, palette=pal)
+    last = "bilinmiyor"
+    for attempt in range(3):
         try:
             url = vis.getThumbURL({"region": aoi, "dimensions": DIM, "format": "png", "crs": "EPSG:4326"})
-            r = requests.get(url, timeout=(30, 900))
-            r.raise_for_status()
+            r = requests.get(url, timeout=(30, 300))
+            if r.status_code != 200:
+                last = "HTTP " + str(r.status_code) + ": " + r.text[:200].replace("\n", " ")
+                raise RuntimeError("http")
             if r.content[:8] != PNG_MAGIC:
-                raise RuntimeError("PNG degil")
+                last = "PNG degil"
+                raise RuntimeError("png")
             with open(os.path.join(out_dir, lname + ".png"), "wb") as fh:
                 fh.write(r.content)
             return lname
         except Exception as e:
-            last = e
-            print("tekrar", lname, attempt + 1, type(e).__name__, flush=True)
+            if str(e) not in ("http", "png"):
+                last = type(e).__name__
+            print("tekrar", lname, attempt + 1, last, flush=True)
             time.sleep(10 * (attempt + 1))
-    raise RuntimeError(f"{lname} indirilemedi: {type(last).__name__}") from None
+    raise RuntimeError(f"{lname} indirilemedi: {last}") from None
 
 
-with ThreadPoolExecutor(max_workers=4) as ex:
+with ThreadPoolExecutor(max_workers=2) as ex:
     for done in ex.map(fetch_layer, LAYERS):
         print("kaydedildi", done, flush=True)
 
@@ -199,8 +238,12 @@ with open(os.path.join(out_dir, "candidates.geojson"), "w", encoding="utf-8") as
     json.dump({"type": "FeatureCollection", "features": features}, fh)
 print("aday sayisi", len(features), flush=True)
 
+try:
+    ee.data.deleteAsset(asset_id)
+except Exception:
+    pass
+
 quad = [[minx, maxy], [maxx, maxy], [maxx, miny], [minx, miny]]
-version = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
 meta = {
     "name": name,
     "version": version,

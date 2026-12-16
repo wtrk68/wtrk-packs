@@ -1,0 +1,60 @@
+name: build-pack
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Paket adi (kucuk harf, rakam, - ve _)
+        required: true
+      lon:
+        description: Boylam (orn 34.2072)
+        required: true
+      lat:
+        description: Enlem (orn 38.1856)
+        required: true
+      width_m:
+        description: Genislik metre (300-3000)
+        required: true
+        default: "1000"
+      height_m:
+        description: Yukseklik metre (300-3000)
+        required: true
+        default: "1000"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-pack
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install earthengine-api requests
+      - name: Build pack
+        env:
+          EE_KEY: ${{ secrets.EE_SERVICE_ACCOUNT_KEY }}
+          PACK_NAME: ${{ inputs.name }}
+          LON: ${{ inputs.lon }}
+          LAT: ${{ inputs.lat }}
+          WIDTH_M: ${{ inputs.width_m }}
+          HEIGHT_M: ${{ inputs.height_m }}
+        run: python scripts/build_pack.py
+      - name: Commit
+        env:
+          PACK_NAME: ${{ inputs.name }}
+        run: |
+          git config user.name "pack-bot"
+          git config user.email "pack-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "pack: $PACK_NAME" || echo "nothing to commit"
+          git pull --rebase
+          git push

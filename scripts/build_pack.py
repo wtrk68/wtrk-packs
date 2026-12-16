@@ -3,6 +3,8 @@ import math
 import os
 import re
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import ee
@@ -11,6 +13,7 @@ import requests
 PROJECT = "wtrksatellite"
 YEARS = [2021, 2022, 2023, 2024, 2025]
 DIM = 1600
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 
 
 def num(key):
@@ -30,6 +33,10 @@ if not (300 <= W <= 3000 and 300 <= H <= 3000):
 key = os.environ["EE_KEY"]
 email = json.loads(key)["client_email"]
 ee.Initialize(ee.ServiceAccountCredentials(email, key_data=key), project=PROJECT)
+try:
+    ee.data.setDeadline(0)
+except Exception:
+    pass
 
 d_lat = (H / 2) / 111320
 d_lon = (W / 2) / (111320 * math.cos(math.radians(LAT)))
@@ -105,11 +112,13 @@ stats = bands.reduceRegion(
     reducer=ee.Reducer.mean().combine(reducer2=ee.Reducer.stdDev(), sharedInputs=True),
     geometry=aoi, scale=10, maxPixels=1e9, bestEffort=True,
 )
+sv = stats.getInfo()
+print("istatistikler hazir", flush=True)
 
 zs = [
     bands.select(n)
-    .subtract(ee.Number(stats.get(n + "_mean")))
-    .divide(ee.Number(stats.get(n + "_stdDev")))
+    .subtract(float(sv[n + "_mean"]))
+    .divide(float(sv[n + "_stdDev"]))
     .abs()
     .rename("z")
     for n in SCORE_BANDS
@@ -122,7 +131,8 @@ score = (
 thr_dict = score.reduceRegion(
     reducer=ee.Reducer.percentile([95]), geometry=aoi, scale=10, maxPixels=1e9, bestEffort=True,
 )
-thr = ee.Number(ee.Dictionary(thr_dict).values().get(0))
+thr = float(ee.Dictionary(thr_dict).values().get(0).getInfo())
+print("esik hazir", thr, flush=True)
 opened = score.gte(thr).focalMin(1, "square", "pixels").focalMax(1, "square", "pixels").rename("m")
 
 vectors = opened.selfMask().addBands(score).reduceToVectors(
@@ -150,16 +160,31 @@ LAYERS = [
 out_dir = os.path.join("packs", name)
 os.makedirs(out_dir, exist_ok=True)
 
-for lname, img, vmin, vmax, pal in LAYERS:
+
+def fetch_layer(item):
+    lname, img, vmin, vmax, pal = item
     vis = img.visualize(min=vmin, max=vmax, palette=pal)
-    url = vis.getThumbURL({"region": aoi, "dimensions": DIM, "format": "png", "crs": "EPSG:4326"})
-    r = requests.get(url, timeout=300)
-    r.raise_for_status()
-    if r.content[:8] != b"\x89PNG\r\n\x1a\n":
-        raise RuntimeError(f"{lname}: PNG degil")
-    with open(os.path.join(out_dir, lname + ".png"), "wb") as fh:
-        fh.write(r.content)
-    print("kaydedildi", lname)
+    last = None
+    for attempt in range(4):
+        try:
+            url = vis.getThumbURL({"region": aoi, "dimensions": DIM, "format": "png", "crs": "EPSG:4326"})
+            r = requests.get(url, timeout=(30, 900))
+            r.raise_for_status()
+            if r.content[:8] != PNG_MAGIC:
+                raise RuntimeError("PNG degil")
+            with open(os.path.join(out_dir, lname + ".png"), "wb") as fh:
+                fh.write(r.content)
+            return lname
+        except Exception as e:
+            last = e
+            print("tekrar", lname, attempt + 1, type(e).__name__, flush=True)
+            time.sleep(10 * (attempt + 1))
+    raise RuntimeError(f"{lname} indirilemedi: {type(last).__name__}") from None
+
+
+with ThreadPoolExecutor(max_workers=4) as ex:
+    for done in ex.map(fetch_layer, LAYERS):
+        print("kaydedildi", done, flush=True)
 
 fc = cand.getInfo()
 features = []
@@ -172,7 +197,7 @@ for i, f in enumerate(fc.get("features", [])):
     })
 with open(os.path.join(out_dir, "candidates.geojson"), "w", encoding="utf-8") as fh:
     json.dump({"type": "FeatureCollection", "features": features}, fh)
-print("aday sayisi", len(features))
+print("aday sayisi", len(features), flush=True)
 
 quad = [[minx, maxy], [maxx, maxy], [maxx, miny], [minx, miny]]
 version = datetime.now(timezone.utc).strftime("%Y%m%d%H%M%S")
@@ -207,4 +232,4 @@ manifest["packs"].append({
 manifest["packs"].sort(key=lambda p: p["name"])
 with open("manifest.json", "w", encoding="utf-8") as fh:
     json.dump(manifest, fh, indent=2)
-print("paket hazir", name, version)
+print("paket hazir", name, version, flush=True)

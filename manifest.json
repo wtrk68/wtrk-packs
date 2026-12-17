@@ -42,6 +42,32 @@
         "yapilar.geojson",
         "meta.json"
       ]
+    },
+    {
+      "name": "p_381418_342496",
+      "version": "20261217070231",
+      "path": "packs/p_381418_342496",
+      "center": [
+        34.249643,
+        38.141896
+      ],
+      "width_m": 1000.0,
+      "height_m": 1000.0,
+      "candidates": 9,
+      "files": [
+        "SKOR.png",
+        "YAPI_OLASILIGI.png",
+        "CIPLAK_OLASILIGI.png",
+        "LRM_25M.png",
+        "LRM_60M.png",
+        "HILLSHADE_MULTI.png",
+        "NDVI_MEVSIM_FARKI.png",
+        "BSI_MEVSIM_FARKI.png",
+        "NDVI_STD.png",
+        "S1_VV_STD.png",
+        "candidates.geojson",
+        "meta.json"
+      ]
     }
   ]
 }

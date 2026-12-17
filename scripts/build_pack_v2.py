@@ -122,7 +122,7 @@ def lst_collection(aoi):
         qa = img.select('QA_PIXEL')
         bad = qa.bitwiseAnd(26).neq(0)
         lst = img.select('ST_B10').multiply(0.00341802).add(149.0).subtract(273.15).rename('LST')
-        return lst.updateMask(bad.Not())
+        return lst.updateMask(bad.Not()).copyProperties(img, ['system:time_start'])
     l8 = ee.ImageCollection('LANDSAT/LC08/C02/T1_L2')
     l9 = ee.ImageCollection('LANDSAT/LC09/C02/T1_L2')
     return (l8.merge(l9).filterBounds(aoi)

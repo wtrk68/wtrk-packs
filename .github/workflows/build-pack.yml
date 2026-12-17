@@ -48,7 +48,7 @@ jobs:
           WIDTH_M: ${{ inputs.width_m }}
           HEIGHT_M: ${{ inputs.height_m }}
         run: |
-          python scripts/build_pack_v2.py || { echo "::warning::build_pack_v2 basarisiz, eski surum calistiriliyor"; python scripts/build_pack.py; }
+          python scripts/build_pack_v3.py || { echo "::warning::build_pack_v3 basarisiz, v2 calistiriliyor"; python scripts/build_pack_v2.py || { echo "::warning::build_pack_v2 basarisiz, eski surum calistiriliyor"; python scripts/build_pack.py; }; }
       - name: Commit
         env:
           PACK_NAME: ${{ inputs.name }}

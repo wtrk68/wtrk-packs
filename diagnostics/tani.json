@@ -1,0 +1,142 @@
+{
+ "sets": {
+  "kontrol_karisik_etiket": {
+   "n_ozellik": 83,
+   "auc_x": 0.462,
+   "auc_y": 0.475
+  },
+  "hepsi": {
+   "n_ozellik": 83,
+   "auc_x": 0.904,
+   "auc_y": 0.912
+  },
+  "sadece_yerel_L": {
+   "n_ozellik": 25,
+   "auc_x": 0.75,
+   "auc_y": 0.741
+  },
+  "sadece_mutlak": {
+   "n_ozellik": 58,
+   "auc_x": 0.906,
+   "auc_y": 0.914
+  },
+  "sadece_bitki": {
+   "n_ozellik": 14,
+   "auc_x": 0.887,
+   "auc_y": 0.847
+  },
+  "haric_bitki": {
+   "n_ozellik": 69,
+   "auc_x": 0.899,
+   "auc_y": 0.915
+  },
+  "sadece_toprak": {
+   "n_ozellik": 14,
+   "auc_x": 0.88,
+   "auc_y": 0.868
+  },
+  "haric_toprak": {
+   "n_ozellik": 69,
+   "auc_x": 0.902,
+   "auc_y": 0.911
+  },
+  "sadece_radar": {
+   "n_ozellik": 12,
+   "auc_x": 0.898,
+   "auc_y": 0.91
+  },
+  "haric_radar": {
+   "n_ozellik": 71,
+   "auc_x": 0.901,
+   "auc_y": 0.904
+  },
+  "sadece_arazi": {
+   "n_ozellik": 4,
+   "auc_x": 0.588,
+   "auc_y": 0.67
+  },
+  "haric_arazi": {
+   "n_ozellik": 79,
+   "auc_x": 0.913,
+   "auc_y": 0.914
+  },
+  "sadece_isi": {
+   "n_ozellik": 4,
+   "auc_x": 0.687,
+   "auc_y": 0.826
+  },
+  "haric_isi": {
+   "n_ozellik": 79,
+   "auc_x": 0.902,
+   "auc_y": 0.9
+  },
+  "sadece_lband": {
+   "n_ozellik": 6,
+   "auc_x": 0.774,
+   "auc_y": 0.786
+  },
+  "haric_lband": {
+   "n_ozellik": 77,
+   "auc_x": 0.906,
+   "auc_y": 0.913
+  },
+  "sadece_cizgi": {
+   "n_ozellik": 2,
+   "auc_x": 0.439,
+   "auc_y": 0.509
+  },
+  "haric_cizgi": {
+   "n_ozellik": 81,
+   "auc_x": 0.903,
+   "auc_y": 0.911
+  }
+ },
+ "shift": {
+  "hepsi": {
+   "mokisos_egitim": {
+    "oran_p_0.35_ustu": 0.176,
+    "ort_p": 0.156
+   },
+   "guneydogu_6km": {
+    "oran_p_0.35_ustu": 0.314,
+    "ort_p": 0.295
+   },
+   "kuzey_3km": {
+    "oran_p_0.35_ustu": 0.209,
+    "ort_p": 0.228
+   }
+  },
+  "sadece_yerel_L": {
+   "mokisos_egitim": {
+    "oran_p_0.35_ustu": 0.262,
+    "ort_p": 0.248
+   },
+   "guneydogu_6km": {
+    "oran_p_0.35_ustu": 0.717,
+    "ort_p": 0.421
+   },
+   "kuzey_3km": {
+    "oran_p_0.35_ustu": 0.272,
+    "ort_p": 0.27
+   }
+  },
+  "sadece_mutlak": {
+   "mokisos_egitim": {
+    "oran_p_0.35_ustu": 0.171,
+    "ort_p": 0.154
+   },
+   "guneydogu_6km": {
+    "oran_p_0.35_ustu": 0.355,
+    "ort_p": 0.302
+   },
+   "kuzey_3km": {
+    "oran_p_0.35_ustu": 0.171,
+    "ort_p": 0.217
+   }
+  }
+ },
+ "ornek": {
+  "pozitif": 258,
+  "negatif": 450
+ }
+}

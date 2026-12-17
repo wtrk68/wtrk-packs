@@ -1,0 +1,166 @@
+{
+ "egitim_satir": 708,
+ "su_negatif": 0,
+ "noktalar": {
+  "kilise": {
+   "su_uzakligi_m": 50.0,
+   "maskeli_halka_icinde": 0
+  },
+  "golet": {
+   "su_uzakligi_m": 0.0,
+   "maskeli_halka_icinde": 1
+  },
+  "kuyu1": {
+   "su_uzakligi_m": 28.284,
+   "maskeli_halka_icinde": 0
+  },
+  "kuyu2": {
+   "su_uzakligi_m": 20.0,
+   "maskeli_halka_icinde": 0
+  },
+  "kuyu3": {
+   "su_uzakligi_m": 20.0,
+   "maskeli_halka_icinde": 0
+  },
+  "kuyu4": {
+   "su_uzakligi_m": 20.0,
+   "maskeli_halka_icinde": 0
+  },
+  "kuyu5": {
+   "su_uzakligi_m": 20.0,
+   "maskeli_halka_icinde": 0
+  },
+  "kuyu6": {
+   "su_uzakligi_m": 20.0,
+   "maskeli_halka_icinde": 0
+  }
+ },
+ "modeller": {
+  "hepsi": {
+   "kontrol_sayisi": 1,
+   "kontrol_pm_q50_q90_q95": [
+    0.318,
+    0.318,
+    0.318
+   ],
+   "kontrol_px_q50_q90_q95": [
+    0.373,
+    0.373,
+    0.373
+   ],
+   "noktalar": {
+    "kilise": {
+     "pm": 0.389,
+     "px": 0.482,
+     "kontrol_orani_pm_ustu": 0.0,
+     "kontrol_orani_px_ustu": 0.0
+    },
+    "golet": {
+     "pm": 0.432,
+     "px": 0.556,
+     "kontrol_orani_pm_ustu": 0.0,
+     "kontrol_orani_px_ustu": 0.0
+    },
+    "kuyu1": {
+     "pm": 0.38,
+     "px": 0.494,
+     "kontrol_orani_pm_ustu": 0.0,
+     "kontrol_orani_px_ustu": 0.0
+    },
+    "kuyu2": {
+     "pm": 0.394,
+     "px": 0.494,
+     "kontrol_orani_pm_ustu": 0.0,
+     "kontrol_orani_px_ustu": 0.0
+    },
+    "kuyu3": {
+     "pm": 0.394,
+     "px": 0.494,
+     "kontrol_orani_pm_ustu": 0.0,
+     "kontrol_orani_px_ustu": 0.0
+    },
+    "kuyu4": {
+     "pm": 0.394,
+     "px": 0.494,
+     "kontrol_orani_pm_ustu": 0.0,
+     "kontrol_orani_px_ustu": 0.0
+    },
+    "kuyu5": {
+     "pm": 0.398,
+     "px": 0.478,
+     "kontrol_orani_pm_ustu": 0.0,
+     "kontrol_orani_px_ustu": 0.0
+    },
+    "kuyu6": {
+     "pm": 0.394,
+     "px": 0.467,
+     "kontrol_orani_pm_ustu": 0.0,
+     "kontrol_orani_px_ustu": 0.0
+    }
+   }
+  },
+  "yerel": {
+   "kontrol_sayisi": 1,
+   "kontrol_pm_q50_q90_q95": [
+    0.329,
+    0.329,
+    0.329
+   ],
+   "kontrol_px_q50_q90_q95": [
+    0.584,
+    0.584,
+    0.584
+   ],
+   "noktalar": {
+    "kilise": {
+     "pm": 0.514,
+     "px": 0.602,
+     "kontrol_orani_pm_ustu": 0.0,
+     "kontrol_orani_px_ustu": 0.0
+    },
+    "golet": {
+     "pm": 0.374,
+     "px": 0.401,
+     "kontrol_orani_pm_ustu": 0.0,
+     "kontrol_orani_px_ustu": 1.0
+    },
+    "kuyu1": {
+     "pm": 0.472,
+     "px": 0.596,
+     "kontrol_orani_pm_ustu": 0.0,
+     "kontrol_orani_px_ustu": 0.0
+    },
+    "kuyu2": {
+     "pm": 0.394,
+     "px": 0.549,
+     "kontrol_orani_pm_ustu": 0.0,
+     "kontrol_orani_px_ustu": 1.0
+    },
+    "kuyu3": {
+     "pm": 0.394,
+     "px": 0.549,
+     "kontrol_orani_pm_ustu": 0.0,
+     "kontrol_orani_px_ustu": 1.0
+    },
+    "kuyu4": {
+     "pm": 0.394,
+     "px": 0.549,
+     "kontrol_orani_pm_ustu": 0.0,
+     "kontrol_orani_px_ustu": 1.0
+    },
+    "kuyu5": {
+     "pm": 0.372,
+     "px": 0.549,
+     "kontrol_orani_pm_ustu": 0.0,
+     "kontrol_orani_px_ustu": 1.0
+    },
+    "kuyu6": {
+     "pm": 0.359,
+     "px": 0.489,
+     "kontrol_orani_pm_ustu": 0.0,
+     "kontrol_orani_px_ustu": 1.0
+    }
+   }
+  }
+ }
+}

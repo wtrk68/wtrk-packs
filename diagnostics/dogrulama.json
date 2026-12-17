@@ -1,0 +1,238 @@
+{
+ "modeller": {
+  "hepsi": {
+   "n_ozellik": 83,
+   "noktalar": {
+    "kilise": {
+     "p_ort": 0.401,
+     "p_max": 0.499,
+     "sira_ort": 83,
+     "sira_max": 96
+    },
+    "golet": {
+     "p_ort": 0.429,
+     "p_max": 0.579,
+     "sira_ort": 87,
+     "sira_max": 99
+    },
+    "kuyu1": {
+     "p_ort": 0.386,
+     "p_max": 0.494,
+     "sira_ort": 80,
+     "sira_max": 95
+    },
+    "kuyu2": {
+     "p_ort": 0.388,
+     "p_max": 0.494,
+     "sira_ort": 80,
+     "sira_max": 95
+    },
+    "kuyu3": {
+     "p_ort": 0.39,
+     "p_max": 0.494,
+     "sira_ort": 81,
+     "sira_max": 95
+    },
+    "kuyu4": {
+     "p_ort": 0.389,
+     "p_max": 0.494,
+     "sira_ort": 81,
+     "sira_max": 95
+    },
+    "kuyu5": {
+     "p_ort": 0.389,
+     "p_max": 0.494,
+     "sira_ort": 80,
+     "sira_max": 95
+    },
+    "kuyu6": {
+     "p_ort": 0.381,
+     "p_max": 0.478,
+     "sira_ort": 79,
+     "sira_max": 94
+    }
+   },
+   "alan_oran_p_0.35_ustu": 0.287,
+   "esik_ilk3_yuzde": 0.513,
+   "medyan_p": 0.271
+  },
+  "sadece_yerel_L": {
+   "n_ozellik": 25,
+   "noktalar": {
+    "kilise": {
+     "p_ort": 0.515,
+     "p_max": 0.602,
+     "sira_ort": 75,
+     "sira_max": 92
+    },
+    "golet": {
+     "p_ort": 0.371,
+     "p_max": 0.407,
+     "sira_ort": 32,
+     "sira_max": 43
+    },
+    "kuyu1": {
+     "p_ort": 0.446,
+     "p_max": 0.596,
+     "sira_ort": 55,
+     "sira_max": 92
+    },
+    "kuyu2": {
+     "p_ort": 0.405,
+     "p_max": 0.596,
+     "sira_ort": 43,
+     "sira_max": 92
+    },
+    "kuyu3": {
+     "p_ort": 0.389,
+     "p_max": 0.596,
+     "sira_ort": 38,
+     "sira_max": 92
+    },
+    "kuyu4": {
+     "p_ort": 0.382,
+     "p_max": 0.549,
+     "sira_ort": 36,
+     "sira_max": 84
+    },
+    "kuyu5": {
+     "p_ort": 0.375,
+     "p_max": 0.549,
+     "sira_ort": 33,
+     "sira_max": 84
+    },
+    "kuyu6": {
+     "p_ort": 0.362,
+     "p_max": 0.489,
+     "sira_ort": 30,
+     "sira_max": 68
+    }
+   },
+   "alan_oran_p_0.35_ustu": 0.727,
+   "esik_ilk3_yuzde": 0.647,
+   "medyan_p": 0.428
+  },
+  "sadece_mutlak": {
+   "n_ozellik": 58,
+   "noktalar": {
+    "kilise": {
+     "p_ort": 0.433,
+     "p_max": 0.551,
+     "sira_ort": 90,
+     "sira_max": 99
+    },
+    "golet": {
+     "p_ort": 0.344,
+     "p_max": 0.5,
+     "sira_ort": 67,
+     "sira_max": 97
+    },
+    "kuyu1": {
+     "p_ort": 0.372,
+     "p_max": 0.457,
+     "sira_ort": 74,
+     "sira_max": 93
+    },
+    "kuyu2": {
+     "p_ort": 0.364,
+     "p_max": 0.457,
+     "sira_ort": 72,
+     "sira_max": 93
+    },
+    "kuyu3": {
+     "p_ort": 0.369,
+     "p_max": 0.457,
+     "sira_ort": 74,
+     "sira_max": 93
+    },
+    "kuyu4": {
+     "p_ort": 0.369,
+     "p_max": 0.457,
+     "sira_ort": 73,
+     "sira_max": 93
+    },
+    "kuyu5": {
+     "p_ort": 0.368,
+     "p_max": 0.457,
+     "sira_ort": 73,
+     "sira_max": 93
+    },
+    "kuyu6": {
+     "p_ort": 0.357,
+     "p_max": 0.457,
+     "sira_ort": 71,
+     "sira_max": 93
+    }
+   },
+   "alan_oran_p_0.35_ustu": 0.311,
+   "esik_ilk3_yuzde": 0.494,
+   "medyan_p": 0.279
+  },
+  "sadece_lband": {
+   "n_ozellik": 6,
+   "noktalar": {
+    "kilise": {
+     "p_ort": 0.558,
+     "p_max": 0.603,
+     "sira_ort": 56,
+     "sira_max": 68
+    },
+    "golet": {
+     "p_ort": 0.521,
+     "p_max": 0.6,
+     "sira_ort": 46,
+     "sira_max": 68
+    },
+    "kuyu1": {
+     "p_ort": 0.533,
+     "p_max": 0.571,
+     "sira_ort": 49,
+     "sira_max": 60
+    },
+    "kuyu2": {
+     "p_ort": 0.453,
+     "p_max": 0.532,
+     "sira_ort": 30,
+     "sira_max": 49
+    },
+    "kuyu3": {
+     "p_ort": 0.419,
+     "p_max": 0.532,
+     "sira_ort": 25,
+     "sira_max": 49
+    },
+    "kuyu4": {
+     "p_ort": 0.383,
+     "p_max": 0.511,
+     "sira_ort": 21,
+     "sira_max": 44
+    },
+    "kuyu5": {
+     "p_ort": 0.341,
+     "p_max": 0.511,
+     "sira_ort": 17,
+     "sira_max": 44
+    },
+    "kuyu6": {
+     "p_ort": 0.199,
+     "p_max": 0.499,
+     "sira_ort": 5,
+     "sira_max": 41
+    }
+   },
+   "alan_oran_p_0.35_ustu": 0.812,
+   "esik_ilk3_yuzde": 0.795,
+   "medyan_p": 0.533
+  }
+ },
+ "kara_maskesi": {
+  "kilise": 1.0,
+  "golet": 1.0,
+  "kuyu1": 1.0,
+  "kuyu2": 1.0,
+  "kuyu3": 1.0,
+  "kuyu4": 1.0,
+  "kuyu5": 1.0,
+  "kuyu6": 1.0
+ }
+}
